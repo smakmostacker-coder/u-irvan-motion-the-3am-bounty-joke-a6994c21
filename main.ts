@@ -19,8 +19,11 @@ function fail(message: string): never {
 // /output/entry.txt must be UTF-8 text of 1 to 140 characters, not only
 // whitespace, a single line, no tabs or control characters, and (per the
 // competition's one-joke shape) ending in terminal punctuation.
-if (LINE.length < 1 || LINE.length > 140) {
-  fail(`line is ${LINE.length} characters, must be 1-140`);
+// Count characters as code points, not UTF-16 units: a character outside
+// the BMP (e.g. an emoji) is one character under the gate, not two.
+const lineLength = [...LINE].length;
+if (lineLength < 1 || lineLength > 140) {
+  fail(`line is ${lineLength} characters, must be 1-140`);
 }
 if (!LINE.trim()) fail("line is only whitespace");
 if (/[\n\r\t]/.test(LINE)) fail("line must be a single line with no tabs");
@@ -30,4 +33,4 @@ if (!/[.!?]$/.test(LINE)) fail("line must end with terminal punctuation");
 const outPath = process.env.OUTPUT_PATH ?? "/output/entry.txt";
 mkdirSync(dirname(outPath), { recursive: true });
 writeFileSync(outPath, LINE, "utf8");
-console.log(`wrote ${LINE.length} characters to ${outPath}`);
+console.log(`wrote ${lineLength} characters to ${outPath}`);
